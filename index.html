@@ -10,7 +10,7 @@
 <meta name="description"
     content="Official RCT-Reviewer documentation: setup, installation, and usage guide. A modernized machine learning tool for automated Risk of Bias assessment without the hallucinations of generative AI.">
     <meta name="keywords"
-        content="RCT-Reviewer, RobotReviewer, Risk of Bias, RoB assessment, systematic review, Cochrane, randomized controlled trials, RCT, automated bias assessment, biomedical NLP, clinical trials, machine learning, SVM classifier, Streamlit, PyMuPDF, spaCy, joblib, pickle, evidence synthesis">
+        content="RCT-Reviewer, RobotReviewer, Risk of Bias, RoB assessment, systematic review, Cochrane, randomized controlled trials, RCT, automated bias assessment, biomedical NLP, clinical trials, machine learning, SVM+CNN ensemble, Streamlit, PyMuPDF, spaCy, joblib, pickle, evidence synthesis">
     <meta name="author" content="aurumz-rgb">
     <meta name="robots"
         content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1, max-image-index:large">
@@ -264,7 +264,7 @@
                 "name": "Does RCT-Reviewer still run the original CNN ensemble?",
                 "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "Yes. RCT-Reviewer executes the ten original CNN HDF5 models through a NumPy forward pass, so no TensorFlow/Keras is required. The restored full SVM+CNN+ptyp ensemble reached 96.8% accuracy, 0.972 F1 and 0.935 Cohen's kappa on 751 Clinical Hedges records; the default PDF mode without publication-type metadata reaches 95.2% accuracy, 0.957 F1 and 0.903 kappa. The SVM-only fallback is retained when CNN weights are unavailable."
+                    "text": "Yes. RCT-Reviewer executes the ten original CNN HDF5 models through a NumPy forward pass, so no TensorFlow/Keras is required. The restored full SVM+CNN+ptyp ensemble reached 96.8% accuracy, 0.972 F1 and 0.935 Cohen's kappa on 751 Clinical Hedges records; the default PDF mode without publication-type metadata reaches 95.2% accuracy, 0.957 F1 and 0.903 kappa. RCT-Reviewer runs the full SVM+CNN ensemble by default; as an ablation experiment (not the tool's pipeline), we also tested the original SVM classifier alone (F1 0.925 vs 0.972 for the full ensemble)."
                 }
             },
             {
@@ -325,7 +325,7 @@
         },
         "license": "https://spdx.org/licenses/GPL-3.0-only.html",
         "isAccessibleForFree": true,
-        "keywords": ["Risk of Bias", "RCT", "Machine Learning", "SVM", "RobotReviewer", "Clinical Trials"],
+        "keywords": ["Risk of Bias", "RCT", "Machine Learning", "SVM", "CNN", "RobotReviewer", "Clinical Trials"],
         "distribution": [
             {
                 "@type": "DataDownload",
@@ -583,13 +583,14 @@
 2. Feature Extract: HashingVectorizer (scikit-learn)
                    converts text into high-dimensional sparse matrices
 
-3. Classification:  MiniClassifier (Linear SVM, .npz weights)
-                   + 10-model CNN ensemble (NumPy forward pass of the
-                     original HDF5 weights; TensorFlow not required)
+3. Classification:  SVM component: MiniClassifier (linear SVM, .npz weights)
+                   + CNN ensemble: 10 original HDF5 models via NumPy forward
+                     pass (TensorFlow not required)
                    + optional MEDLINE publication-type feature (ptyp)
 
 # Full ensemble = SVM+CNN+ptyp; PDF default = SVM+CNN (no ptyp).
-# SVM-only fallback: F1 drops from 0.972 to 0.925 (validation Tier B).</code></pre>
+# We also tested the original SVM classifier alone as an ablation experiment
+# (not the tool pipeline): F1 drops from 0.972 to 0.925 (validation Tier B).</code></pre>
                 </div>
                 <p class="qs-note">Model Redistribution Note: This repository contains joblib-converted model artifacts
                     originally developed in RobotReviewer. The old pickle model files were compressed and redistributed
@@ -708,7 +709,7 @@ python -m streamlit run rct_reviewer/app2.py</code></pre>
                                     ML Core</td>
                                 <td
                                     style="padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-light); color: var(--text-muted);">
-                                    SVM / CNN</td>
+                                    SVM + CNN + publication-type ensemble</td>
                                 <td
                                     style="padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-light); color: var(--text-muted);">
                                     <strong>Same Weights</strong>: SVM + CNN (NumPy forward pass) + optional ptyp</td>
@@ -716,13 +717,13 @@ python -m streamlit run rct_reviewer/app2.py</code></pre>
                             <tr>
                                 <td
                                     style="padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-light); color: var(--text); font-weight: 600;">
-                                    SVM-only ablation (vs full ensemble)</td>
+                                    Ablation experiment (comparison only; not the tool pipeline)</td>
                                 <td
                                     style="padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-light); color: var(--text-muted);">
                                     Full ensemble F1 0.969 stored / 0.972 live</td>
                                 <td
                                     style="padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-light); color: var(--text-muted);">
-                                    F1 drops 0.972 → 0.925 (Tier B, p &lt; 0.0001)</td>
+                                    We also tested the original SVM classifier alone: F1 0.925 (Tier B); RCT-Reviewer runs the full SVM+CNN(+ptyp) ensemble, F1 0.972 (p &lt; 0.0001)</td>
                             </tr>
                             <tr>
                                 <td
@@ -755,7 +756,7 @@ python -m streamlit run rct_reviewer/app2.py</code></pre>
                                     ~71.0% agreement accuracy vs expert consensus</td>
                                 <td
                                     style="padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-light); color: var(--text-muted);">
-                                    Identical SVM weights (verified Tier C); 60–76% human concordance (Tier E)</td>
+                                    Identical RoB model weights (verified Tier C); 60–76% human concordance (Tier E)</td>
                             </tr>
                             <tr>
                                 <td
@@ -802,8 +803,8 @@ python -m streamlit run rct_reviewer/app2.py</code></pre>
                     </table>
                 </div>
 
-                <h3 class="step-item__title" style="margin-top: 1.5rem; margin-bottom: 0.5rem;">Note on SVM vs CNN</h3>
-                <p class="step-item__text">RCT-Reviewer executes the original <strong>SVM+CNN ensemble</strong> by loading the ten original CNN HDF5 weight files and running their forward pass in NumPy (<code>rct_reviewer/ml/cnn_runner.py</code>); TensorFlow/Keras is not required. The SVM path is bit-identical to the original code, and the live CNN/full ensemble reproduces the stored 2016 outputs at 99.2% / 99.5% decision agreement. The SVM-only fallback remains available if CNN weights are missing and is documented as the Tier B ablation (F1 0.972 vs 0.925). <code>RCTRobot.predict(..., ptyp=...)</code> also supports the full <strong>SVM+CNN+ptyp</strong> ensemble when MEDLINE publication-type tags are available; the web app exposes this as an optional selector (PDF uploads default to SVM+CNN without ptyp, matching the original <code>pdf_annotate</code> behavior).</p>
+                <h3 class="step-item__title" style="margin-top: 1.5rem; margin-bottom: 0.5rem;">Note on the restored SVM+CNN ensemble</h3>
+                <p class="step-item__text">RCT-Reviewer executes the original <strong>SVM+CNN ensemble</strong> by loading the ten original CNN HDF5 weight files and running their forward pass in NumPy (<code>rct_reviewer/ml/cnn_runner.py</code>); TensorFlow/Keras is not required. The full SVM+CNN ensemble is the normal pipeline and is used by default. The refactored SVM component is bit-identical to the original code, and the live CNN/full ensemble reproduces the stored 2016 outputs at 99.2% / 99.5% decision agreement. If CNN weights cannot be downloaded, the app warns the user and temporarily uses a reduced SVM fallback while retrying later. As an ablation experiment (not the tool's pipeline), we also tested the original SVM classifier alone (F1 0.972 vs 0.925, Tier B). <code>RCTRobot.predict(..., ptyp=...)</code> also supports the full <strong>SVM+CNN+ptyp</strong> ensemble when MEDLINE publication-type tags are available; the web app exposes this as an optional selector (PDF uploads default to SVM+CNN without ptyp, matching the original <code>pdf_annotate</code> behavior).</p>
             </section>
 
             <hr class="divider" role="separator">
@@ -824,9 +825,11 @@ python -m streamlit run rct_reviewer/app2.py</code></pre>
                                 full <strong>SVM+CNN+ptyp ensemble</strong> achieved <strong>96.8% accuracy</strong>,
                                 98.1% sensitivity, 95.1% specificity, F1 0.972, Cohen's &kappa; 0.935 and ROC AUC
                                 0.987. The default PDF mode (SVM+CNN without publication-type metadata) achieves
-                                <strong>95.2% accuracy</strong>, F1 0.957, &kappa; 0.903; the SVM-only fallback scores
-                                91.5% accuracy, F1 0.925, &kappa; 0.826. The refactored SVM path reproduces the executed
-                                original bit-for-bit (max score difference 0.0).</p>
+                                <strong>95.2% accuracy</strong>, F1 0.957, &kappa; 0.903. RCT-Reviewer runs the full
+                                SVM+CNN ensemble by default. The refactored SVM component reproduces the executed
+                                original bit-for-bit (max score difference 0.0). As an ablation experiment (not the
+                                tool's pipeline), we also tested the original SVM classifier alone: F1 0.925 vs 0.972
+                                for the full ensemble.</p>
                         </div>
                     </li>
                     <li class="step-item">
@@ -835,9 +838,10 @@ python -m streamlit run rct_reviewer/app2.py</code></pre>
                             <h3 class="step-item__title">CNN and ptyp ablation</h3>
                             <p class="step-item__text">The original CNN is executed live via a NumPy forward pass and
                                 reproduces stored 2016 CNN/full-ensemble decisions at 99.2% / 99.5% agreement
-                                (&kappa; 0.984 / 0.989). Restoring the full ensemble recovers the screening gap:
-                                F1 0.972 vs SVM-only 0.925 (McNemar p &lt; 0.0001). In stored transitions, adding the
-                                CNN contributed more net correct decisions than adding ptyp (+28 vs +11).</p>
+                                (&kappa; 0.984 / 0.989). We also tested the original SVM classifier alone as an
+                                ablation experiment (F1 0.925 vs 0.972 for the full ensemble, McNemar p &lt; 0.0001).
+                                In stored transitions, adding the CNN contributed more net correct decisions than
+                                adding ptyp (+28 vs +11).</p>
                         </div>
                     </li>
                     <li class="step-item">
@@ -1042,8 +1046,9 @@ python -m streamlit run rct_reviewer/app2.py</code></pre>
                                 so no TensorFlow/Keras is required. The restored full SVM+CNN+ptyp ensemble reached
                                 <strong>96.8% accuracy, 0.972 F1 and 0.935 Cohen's kappa</strong> on 751 Clinical Hedges
                                 records; the default PDF mode without publication-type metadata reaches 95.2% accuracy,
-                                0.957 F1 and 0.903 kappa. The SVM-only fallback remains available if CNN weights are
-                                unavailable.</p>
+                                0.957 F1 and 0.903 kappa. RCT-Reviewer runs the full SVM+CNN ensemble by default; if CNN
+                                weights cannot be downloaded, the app warns the user and temporarily uses a reduced SVM
+                                fallback while retrying later.</p>
                         </div>
                     </details>
 
