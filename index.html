@@ -96,7 +96,7 @@
             "87% precision and 90% recall for supporting text extraction",
             "Modernized Streamlit interface replacing Flask + React",
             "PyMuPDF native Python PDF parsing (no Java/GROBID required)",
-            "SVM-only pipeline using original RobotReviewer weights",
+            "Restored SVM+CNN ensemble (NumPy forward pass; no TensorFlow) with optional ptyp metadata",
             "Hugging Face Hub integration for model distribution",
             "Python 3.12 compatible",
             "Open source under GNU GPL v3.0"
@@ -254,15 +254,15 @@
                 "name": "How accurate is RCT-Reviewer for Risk of Bias assessment?",
                 "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "RCT-Reviewer achieves 71.0% accuracy for Risk of Bias judgments, performing within 8% of human expert consensus (which stands at 78.3%). In a randomized Cochrane user trial, the models demonstrated 87% precision and 90% recall for identifying the exact text snippets supporting each bias judgment."
+                    "text": "These figures are inherited from the original RobotReviewer studies (not re-measured in this validation): 71.0% accuracy for Risk of Bias judgments, within 8% of human expert consensus (78.3%), and in a randomized Cochrane user trial 87% precision and 90% recall for supporting text snippets."
                 }
             },
             {
                 "@type": "Question",
-                "name": "Why was the CNN model removed in favor of an SVM-only pipeline?",
+                "name": "Does RCT-Reviewer still run the original CNN ensemble?",
                 "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "CNN models were removed because they depend on TensorFlow 1.x/Keras .h5 files that cannot run in a maintained environment. The Linear SVM model preserves the core predictive signal with a measured 4.4% F1 drop (0.925 vs 0.969, Tier B), is faster, and ensures reproducibility across all systems."
+                    "text": "Yes. RCT-Reviewer executes the ten original CNN HDF5 models through a NumPy forward pass, so no TensorFlow/Keras is required. The restored full SVM+CNN+ptyp ensemble reached 96.8% accuracy, 0.972 F1 and 0.935 Cohen's kappa on 751 Clinical Hedges records; the default PDF mode without publication-type metadata reaches 95.2% accuracy, 0.957 F1 and 0.903 kappa. The SVM-only fallback is retained when CNN weights are unavailable."
                 }
             },
             {
@@ -578,12 +578,13 @@
 2. Feature Extract: HashingVectorizer (scikit-learn)
                    converts text into high-dimensional sparse matrices
 
-3. Classification:  MiniClassifier (lightweight Linear SVM wrapper)
-                   loads pre-trained .npz weights
+3. Classification:  MiniClassifier (Linear SVM, .npz weights)
+                   + 10-model CNN ensemble (NumPy forward pass of the
+                     original HDF5 weights; TensorFlow not required)
+                   + optional MEDLINE publication-type feature (ptyp)
 
-# SVM-Only Pipeline:
-# CNN models removed due to dead TensorFlow 1.x dependencies.
-# Results in a measured 4.4% F1 drop (validated in Tier B).</code></pre>
+# Full ensemble = SVM+CNN+ptyp; PDF default = SVM+CNN (no ptyp).
+# SVM-only fallback: F1 drops from 0.972 to 0.925 (validation Tier B).</code></pre>
                 </div>
                 <p class="qs-note">Model Redistribution Note: This repository contains joblib-converted model artifacts
                     originally developed in RobotReviewer. The old pickle model files were compressed and redistributed
@@ -634,7 +635,7 @@ python -m streamlit run rct_reviewer/app2.py</code></pre>
                                     Feature</th>
                                 <th
                                     style="padding: 0.85rem 1rem; text-align: left; border-bottom: 1px solid var(--border); color: var(--text); font-weight: 600;">
-                                    Original RobotReviewer (2017)</th>
+                                    Original RobotReviewer (2022 snapshot; 2016–17 models)</th>
                                 <th
                                     style="padding: 0.85rem 1rem; text-align: left; border-bottom: 1px solid var(--border); color: var(--text); font-weight: 600;">
                                     RCT-Reviewer</th>
@@ -705,18 +706,18 @@ python -m streamlit run rct_reviewer/app2.py</code></pre>
                                     SVM / CNN</td>
                                 <td
                                     style="padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-light); color: var(--text-muted);">
-                                    <strong>Same Weights</strong> (SVM prioritized)</td>
+                                    <strong>Same Weights</strong>: SVM + CNN (NumPy forward pass) + optional ptyp</td>
                             </tr>
                             <tr>
                                 <td
                                     style="padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-light); color: var(--text); font-weight: 600;">
-                                    Measured Accuracy Difference After CNN Removal</td>
+                                    SVM-only ablation (vs full ensemble)</td>
                                 <td
                                     style="padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-light); color: var(--text-muted);">
-                                    Baseline reference (Full Ensemble)</td>
+                                    Full ensemble F1 0.969 stored / 0.972 live</td>
                                 <td
                                     style="padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-light); color: var(--text-muted);">
-                                    F1 drops 0.969 → 0.925 (Tier B, p &lt; 0.0001)</td>
+                                    F1 drops 0.972 → 0.925 (Tier B, p &lt; 0.0001)</td>
                             </tr>
                             <tr>
                                 <td
@@ -797,10 +798,7 @@ python -m streamlit run rct_reviewer/app2.py</code></pre>
                 </div>
 
                 <h3 class="step-item__title" style="margin-top: 1.5rem; margin-bottom: 0.5rem;">Note on SVM vs CNN</h3>
-                <p class="step-item__text">This project uses a <strong>Linear SVM-only pipeline</strong> instead of the
-                    original SVM + CNN ensemble. CNN models were removed because they depend on TensorFlow 1.x/Keras
-                    <code>.h5</code> files that cannot run in a maintained environment. The SVM model preserves the core predictive signal with a
-                    measured 4.4% F1 drop (0.925 vs 0.969, Tier B), is faster, and ensures reproducibility across all systems.</p>
+                <p class="step-item__text">RCT-Reviewer executes the original <strong>SVM+CNN ensemble</strong> by loading the ten original CNN HDF5 weight files and running their forward pass in NumPy (<code>rct_reviewer/ml/cnn_runner.py</code>); TensorFlow/Keras is not required. The SVM path is bit-identical to the original code, and the live CNN/full ensemble reproduces the stored 2016 outputs at 99.2% / 99.5% decision agreement. The SVM-only fallback remains available if CNN weights are missing and is documented as the Tier B ablation (F1 0.972 vs 0.925). <code>RCTRobot.predict(..., ptyp=...)</code> also supports the full <strong>SVM+CNN+ptyp</strong> ensemble when MEDLINE publication-type tags are available; the web app exposes this as an optional selector (PDF uploads default to SVM+CNN without ptyp, matching the original <code>pdf_annotate</code> behavior).</p>
             </section>
 
             <hr class="divider" role="separator">
@@ -808,27 +806,33 @@ python -m streamlit run rct_reviewer/app2.py</code></pre>
 
             <section id="validation" aria-labelledby="val-heading">
                 <h2 id="val-heading" class="section-heading">Validation</h2>
-                <p class="qs-intro">RCT-Reviewer has been independently validated against the original 2017 RobotReviewer implementation using a dedicated <a
+                <p class="qs-intro">RCT-Reviewer has been independently validated against the original RobotReviewer reference code (2022 master snapshot; 2016–17 models) using a dedicated <a
                         href="https://github.com/RCT-Reviewer/Validation" target="_blank" rel="noopener">five-tier validation harness</a> that runs both tools side by side and
                     checks them against human reference standards. In short:</p>
+                <p class="qs-note"><strong>Benchmark scope caveat:</strong> Clinical Hedges ground truth (<code>hedges_is_rct=1</code>) requires a rigorous treatment RCT assessed from full text (original article, treatment purpose, random allocation, ≥80% follow-up, analysis consistent with design), not merely any report of a randomised trial; the tool's production target is broader RCT-report screening.</p>
                 <ol class="steps-list">
                     <li class="step-item">
                         <span class="step-item__number" aria-hidden="true">A</span>
                         <div class="step-item__content">
                             <h3 class="step-item__title">Predictive validity</h3>
-                            <p class="step-item__text">On the Clinical Hedges benchmark (n = 751), the refactored RCT
-                                classifier reproduces the original code <strong>bit-for-bit</strong> (max score
-                                difference 0.0) and scores <strong>sensitivity 94.1%</strong>,
-                                <strong>specificity 88.1%</strong>, F1 0.925, kappa 0.826 against human labels.</p>
+                            <p class="step-item__text">On 751 human-labelled Clinical Hedges records, the restored
+                                full <strong>SVM+CNN+ptyp ensemble</strong> achieved <strong>96.8% accuracy</strong>,
+                                98.1% sensitivity, 95.1% specificity, F1 0.972, Cohen's &kappa; 0.935 and ROC AUC
+                                0.987. The default PDF mode (SVM+CNN without publication-type metadata) achieves
+                                <strong>95.2% accuracy</strong>, F1 0.957, &kappa; 0.903; the SVM-only fallback scores
+                                91.5% accuracy, F1 0.925, &kappa; 0.826. The refactored SVM path reproduces the executed
+                                original bit-for-bit (max score difference 0.0).</p>
                         </div>
                     </li>
                     <li class="step-item">
                         <span class="step-item__number" aria-hidden="true">B</span>
                         <div class="step-item__content">
-                            <h3 class="step-item__title">CNN ablation</h3>
-                            <p class="step-item__text">The cost of dropping the unmaintainable TensorFlow CNN is
-                                quantified: SVM-only F1 0.925 vs 0.969 for the original full ensemble (McNemar
-                                p &lt; 0.0001) — most of the gap comes from publication-type features, not the CNN.</p>
+                            <h3 class="step-item__title">CNN and ptyp ablation</h3>
+                            <p class="step-item__text">The original CNN is executed live via a NumPy forward pass and
+                                reproduces stored 2016 CNN/full-ensemble decisions at 99.2% / 99.5% agreement
+                                (&kappa; 0.984 / 0.989). Restoring the full ensemble recovers the screening gap:
+                                F1 0.972 vs SVM-only 0.925 (McNemar p &lt; 0.0001). In stored transitions, adding the
+                                CNN contributed more net correct decisions than adding ptyp (+28 vs +11).</p>
                         </div>
                     </li>
                     <li class="step-item">
@@ -836,7 +840,7 @@ python -m streamlit run rct_reviewer/app2.py</code></pre>
                         <div class="step-item__content">
                             <h3 class="step-item__title">Risk-of-Bias fidelity</h3>
                             <p class="step-item__text"><strong>6,018/6,018</strong> RoB judgements are identical to the
-                                original 2017 implementation (kappa 1.0), with byte-identical vectorizer outputs —
+                                original reference implementation (kappa 1.0), with identical vectorizer matrices on 14/14 probes —
                                 published RoB accuracy therefore transfers by weight identity.</p>
                         </div>
                     </li>
@@ -845,7 +849,8 @@ python -m streamlit run rct_reviewer/app2.py</code></pre>
                         <div class="step-item__content">
                             <h3 class="step-item__title">Parser robustness</h3>
                             <p class="step-item__text">All <strong>1,000/1,000</strong> corpus PDFs parsed successfully
-                                (median 1.57 s/PDF, scaling linearly with document length).</p>
+                                (median 1.57 s/PDF; parse time scales linearly with document length, Pearson r = 0.97,
+                                max 4.05 s).</p>
                         </div>
                     </li>
                     <li class="step-item">
@@ -853,9 +858,12 @@ python -m streamlit run rct_reviewer/app2.py</code></pre>
                         <div class="step-item__content">
                             <h3 class="step-item__title">External human validation</h3>
                             <p class="step-item__text">On the open-access subset of the Tian 2024 human reference
-                                standard (n = 313), agreement with human reviewers is within the range published for
-                                the original tool — and the original and refactored implementations agree on
-                                <strong>100% of judgements</strong> when given identical text.</p>
+                                standard (<strong>n = 331</strong>), concordance with human reviewers was 60.7–76.4%
+                                across four RoB domains (&kappa; 0.25/0.21/0.49/0.13). Original deposited labels on the
+                                same subset are higher (concordance 61.3–84.0%, &kappa; 0.24–0.60); the gap is
+                                consistent with PDF source (open-access PMC vs publisher PDFs) and parser differences;
+                                on identical text the original and refactored implementations agree on
+                                <strong>100.0% of judgements</strong> (cross-source agreement 78.7%).</p>
                         </div>
                     </li>
                 </ol>
@@ -893,7 +901,7 @@ python -m streamlit run rct_reviewer/app2.py</code></pre>
 │   │   ├── drugbank.pck
 │   │   └── humans/   (AC, BOA, BPP, RSG — .hdf5/.json/.pickle)
 │   ├── pico/         (I/O/P _idf.npz, _model.npz)
-│   ├── rct/          (rct_svm_weights.npz + CNN artifacts retained, unused)
+│   ├── rct/          (rct_svm_weights.npz + cnn0..9.h5 + cnn_vocab_map.joblib, executed via NumPy)
 │   └── vocab/        (embeddings.200d.trimmed.npz)
 │
 └── rct_reviewer/
@@ -1015,22 +1023,22 @@ python -m streamlit run rct_reviewer/app2.py</code></pre>
                         <summary class="faq-item__question">How accurate is RCT-Reviewer for Risk of Bias assessment?
                         </summary>
                         <div class="faq-item__answer">
-                            <p>RCT-Reviewer achieves <strong>71.0% accuracy</strong> for Risk of Bias judgments,
-                                performing within 8% of human expert consensus (which stands at 78.3%). In a randomized
-                                Cochrane user trial, the models demonstrated <strong>87% precision</strong> and
-                                <strong>90% recall</strong> for identifying the exact text snippets supporting each bias
-                                judgment.</p>
+                            <p>These figures are inherited from the original RobotReviewer studies (not re-measured in this validation):
+                                <strong>71.0% accuracy</strong> for Risk of Bias judgments, within 8% of human expert
+                                consensus (78.3%), and in a randomized Cochrane user trial <strong>87% precision</strong>
+                                and <strong>90% recall</strong> for supporting text snippets.</p>
                         </div>
                     </details>
 
                     <details class="faq-item">
-                        <summary class="faq-item__question">Why was the CNN model removed in favor of an SVM-only
-                            pipeline?</summary>
+                        <summary class="faq-item__question">Does RCT-Reviewer still run the original CNN ensemble?</summary>
                         <div class="faq-item__answer">
-                            <p>CNN models were removed because they depend on TensorFlow 1.x/Keras <code>.h5</code> files
-                                that cannot run in a maintained environment. The Linear SVM model preserves the core predictive signal with a
-                                measured 4.4% F1 drop (0.925 vs 0.969, Tier B), is faster, and
-                                ensures reproducibility across all systems.</p>
+                            <p>Yes. RCT-Reviewer executes the ten original CNN HDF5 models through a NumPy forward pass,
+                                so no TensorFlow/Keras is required. The restored full SVM+CNN+ptyp ensemble reached
+                                <strong>96.8% accuracy, 0.972 F1 and 0.935 Cohen's kappa</strong> on 751 Clinical Hedges
+                                records; the default PDF mode without publication-type metadata reaches 95.2% accuracy,
+                                0.957 F1 and 0.903 kappa. The SVM-only fallback remains available if CNN weights are
+                                unavailable.</p>
                         </div>
                     </details>
 
