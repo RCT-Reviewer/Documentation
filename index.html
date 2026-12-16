@@ -46,7 +46,7 @@
     <meta name="twitter:card" content="player">
     <meta name="twitter:title" content="RCT-Reviewer Docs / ML Setup & Installation for Risk of Bias">
     <meta name="twitter:description"
-        content="Modernized standalone RobotReviewer for Risk of Bias assessment of RCTs. 71% accuracy, 87% precision, 90% recall. Trained on 12,808 RCTs.">
+        content="Modernized standalone RobotReviewer for Risk of Bias assessment of RCTs. Same original models: 71% accuracy, 87% precision, 90% recall (same). Trained on 12,808 RCTs.">
     <meta name="twitter:player" content="https://rct-reviewer.github.io">
     <meta name="twitter:player:stream" content="https://aurumz-rgb.github.io/RCT-Reviewer/assets/video.mp4">
     <meta name="twitter:player:stream:content_type" content="video/mp4">
@@ -63,7 +63,7 @@
         "@type": "WebApplication",
         "name": "RCT-Reviewer",
         "alternateName": "RobotReviewer Modernized",
-        "description": "Modernized, standalone third-party reference tool for Risk of Bias assessment of Randomized Controlled Trials (RCTs). Built upon RobotReviewer's machine learning models trained on 12,808 RCT PDFs. Achieves 71.0% accuracy, 87% precision, and 90% recall.",
+        "description": "Modernized, standalone third-party reference tool for Risk of Bias assessment of Randomized Controlled Trials (RCTs). Built upon RobotReviewer's machine learning models trained on 12,808 RCT PDFs. Inherits the same performance (same): 71.0% accuracy, 87% precision, and 90% recall.",
         "url": "https://aurumz-rgb.github.io/RCT-Reviewer/",
         "applicationCategory": "ScienceApplication",
         "applicationSubCategory": "Biomedical NLP",
@@ -92,8 +92,8 @@
         "featureList": [
             "Automated Risk of Bias assessment for Randomized Controlled Trials",
             "Third-party tiebreaker reference for systematic reviews",
-            "Near-human accuracy (71.0%) within 8% of expert consensus",
-            "87% precision and 90% recall for supporting text extraction",
+            "Near-human accuracy (71.0%, same as original RobotReviewer) within 8% of expert consensus",
+            "87% precision and 90% recall for supporting text extraction (same as original RobotReviewer)",
             "Modernized Streamlit interface replacing Flask + React",
             "PyMuPDF native Python PDF parsing (no Java/GROBID required)",
             "Restored SVM+CNN ensemble (NumPy forward pass; no TensorFlow) with optional ptyp metadata",
@@ -256,7 +256,7 @@
                 "name": "How accurate is RCT-Reviewer for Risk of Bias assessment?",
                 "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "These figures are inherited from the original RobotReviewer studies (not re-measured in this validation): 71.0% accuracy for Risk of Bias judgments, within 8% of human expert consensus (78.3%), and in a randomized Cochrane user trial 87% precision and 90% recall for supporting text snippets."
+                    "text": "These figures are inherited from the original RobotReviewer studies (not re-measured in this validation) and are the same as original RobotReviewer (same) because the same models are used: 71.0% accuracy for Risk of Bias judgments, within 8% of human expert consensus (78.3%), and in a randomized Cochrane user trial 87% precision and 90% recall for supporting text snippets."
                 }
             },
             {
@@ -526,15 +526,15 @@
             <section id="why-use" aria-labelledby="why-heading">
                 <h2 id="why-heading" class="section-heading">Why Use RCT-Reviewer?</h2>
               <p class="qs-intro">RCT-Reviewer is designed as an <strong>automated ML third-party tiebreaker</strong> for
-                  Cochrane RoB and systematic reviews. Unlike generative AI, this structured machine learning model provides an instant, objective, and data-driven third opinion to resolve ties without the risk of hallucination.</p>
+                  Cochrane RoB and systematic reviews. Unlike generative AI, this structured machine learning model provides an instant, objective, and data-driven third opinion to resolve ties without the risk of hallucination. The performance figures below are inherited from the original RobotReviewer studies and are <strong>the same as the original RobotReviewer (same)</strong> because the models are identical.</p>
                 <ol class="steps-list">
                     <li class="step-item">
                         <span class="step-item__number" aria-hidden="true">1</span>
                         <div class="step-item__content">
                             <h3 class="step-item__title">Near-Human Accuracy</h3>
-                            <p class="step-item__text">The system achieves <strong>71.0% accuracy</strong> for Risk of
+                            <p class="step-item__text">The models achieve <strong>71.0% accuracy (same)</strong> for Risk of
                                 Bias judgments, performing within <strong>&lt;8% of human expert consensus</strong>
-                                (which stands at 78.3%) [1].</p>
+                                (which stands at 78.3%) [1] <strong>(same as original RobotReviewer)</strong>.</p>
                         </div>
                     </li>
                     <li class="step-item">
@@ -542,17 +542,17 @@
                         <div class="step-item__content">
                             <h3 class="step-item__title">Highly Precise Extraction</h3>
                             <p class="step-item__text">In a randomized Cochrane user trial, the models demonstrated
-                                <strong>87% Precision</strong> and <strong>90% Recall</strong> for identifying the exact
-                                text snippets supporting the bias judgment [2].</p>
+                                <strong>87% Precision</strong> and <strong>90% Recall (same)</strong> for identifying the exact
+                                text snippets supporting the bias judgment [2] <strong>(same extraction models)</strong>.</p>
                         </div>
                     </li>
                     <li class="step-item">
                         <span class="step-item__number" aria-hidden="true">3</span>
                         <div class="step-item__content">
                             <h3 class="step-item__title">Validated Acceptance</h3>
-                            <p class="step-item__text">Real-world feasibility studies show that human reviewers accept
-                                the tool's judgments at a rate equal to that of their human peers (Risk Ratio 1.02) [3].
-                            </p>
+                            <p class="step-item__text">Real-world feasibility studies of the same RobotReviewer model show
+                                that human reviewers accept its judgments at a rate equal to that of their human peers
+                                (Risk Ratio 1.02) [3] <strong>(same model)</strong>.</p>
                         </div>
                     </li>
                     <li class="step-item">
@@ -561,7 +561,8 @@
                             <h3 class="step-item__title">Rigorous Methodology</h3>
                             <p class="step-item__text">Developed by Marshall, Kuiper, and Wallace, the models were
                                 trained on <strong>12,808 clinical trial PDFs</strong> using "distant supervision" to
-                                ensure high-quality classification without prohibitive manual labeling costs [1,4].</p>
+                                ensure high-quality classification without prohibitive manual labeling costs [1,4]
+                                <strong>(same original models)</strong>.</p>
                         </div>
                     </li>
                 </ol>
@@ -631,6 +632,7 @@ python -m streamlit run rct_reviewer/app2.py</code></pre>
 
             <section id="differences" aria-labelledby="diff-heading">
                 <h2 id="diff-heading" class="section-heading">Differences from Original RobotReviewer</h2>
+                <p class="qs-note"><strong>Same models, same inherited accuracy:</strong> RCT-Reviewer uses the original RobotReviewer trained weights. Rows marked <strong>(same)</strong> are unchanged results from the original RobotReviewer models, not new measurements.</p>
                 <div class="code-block"
                     style="background: var(--bg-secondary); padding: 0; border: 1px solid var(--border-light); border-radius: var(--radius-lg); overflow-x: auto;">
                     <table style="width: 100%; border-collapse: collapse; font-size: 0.88rem; margin: 0;">
@@ -712,7 +714,7 @@ python -m streamlit run rct_reviewer/app2.py</code></pre>
                                     SVM + CNN + publication-type ensemble</td>
                                 <td
                                     style="padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-light); color: var(--text-muted);">
-                                    <strong>Same Weights</strong>: SVM + CNN (NumPy forward pass) + optional ptyp</td>
+                                    <strong>Same weights (same)</strong>: SVM + CNN (NumPy forward pass) + optional ptyp</td>
                             </tr>
                             <tr>
                                 <td
@@ -734,7 +736,7 @@ python -m streamlit run rct_reviewer/app2.py</code></pre>
                                     Automated Risk of Bias assessment for RCTs</td>
                                 <td
                                     style="padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-light); color: var(--text-muted);">
-                                    Modernized standalone implementation for automated Risk of Bias assessment</td>
+                                    Modernized standalone implementation for automated Risk of Bias assessment <strong>(same purpose)</strong></td>
                             </tr>
                             <tr>
                                 <td
@@ -745,7 +747,7 @@ python -m streamlit run rct_reviewer/app2.py</code></pre>
                                     Original ML models trained on 12,808 RCT PDFs</td>
                                 <td
                                     style="padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-light); color: var(--text-muted);">
-                                    Preserves the same trained ML models and weights</td>
+                                    Preserves the same trained ML models and weights <strong>(same)</strong></td>
                             </tr>
                             <tr>
                                 <td
@@ -756,7 +758,7 @@ python -m streamlit run rct_reviewer/app2.py</code></pre>
                                     ~71.0% agreement accuracy vs expert consensus</td>
                                 <td
                                     style="padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-light); color: var(--text-muted);">
-                                    Identical RoB model weights (verified Tier C); 60–76% human concordance (Tier E)</td>
+                                    <strong>~71.0% (same)</strong>; identical RoB model weights (verified Tier C); external validation: 60–76% human concordance (Tier E)</td>
                             </tr>
                             <tr>
                                 <td
@@ -767,7 +769,7 @@ python -m streamlit run rct_reviewer/app2.py</code></pre>
                                     ~87% precision for rationale extraction</td>
                                 <td
                                     style="padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-light); color: var(--text-muted);">
-                                    Same extraction models retained</td>
+                                    <strong>~87% (same)</strong>; same extraction models retained</td>
                             </tr>
                             <tr>
                                 <td
@@ -778,7 +780,7 @@ python -m streamlit run rct_reviewer/app2.py</code></pre>
                                     ~90% recall</td>
                                 <td
                                     style="padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-light); color: var(--text-muted);">
-                                    Same extraction models retained</td>
+                                    <strong>~90% (same)</strong>; same extraction models retained</td>
                             </tr>
                             <tr>
                                 <td
@@ -815,7 +817,7 @@ python -m streamlit run rct_reviewer/app2.py</code></pre>
                 <p class="qs-intro">RCT-Reviewer has been independently validated against the original RobotReviewer reference code (2022 master snapshot; 2016–17 models) using a dedicated <a
                         href="https://github.com/RCT-Reviewer/Validation" target="_blank" rel="noopener">five-tier validation harness</a> that runs both tools side by side and
                     checks them against human reference standards. In short:</p>
-                <p class="qs-note"><strong>Benchmark scope caveat:</strong> Clinical Hedges ground truth (<code>hedges_is_rct=1</code>) requires a rigorous treatment RCT assessed from full text (original article, treatment purpose, random allocation, ≥80% follow-up, analysis consistent with design), not merely any report of a randomised trial; the tool's production target is broader RCT-report screening.</p>
+                <p class="qs-note"><strong>Benchmark scope caveat (RCT screening):</strong> Clinical Hedges ground truth (<code>hedges_is_rct=1</code>) requires a rigorous treatment RCT assessed from full text (original article, treatment purpose, random allocation, ≥80% follow-up, analysis consistent with design), not merely any report of a randomised trial; the tool's production target is broader RCT-report screening. This scope difference does not change the inherited RoB accuracy (~71.0%) or extraction metrics (87% precision / 90% recall), which are <strong>the same as original RobotReviewer (same)</strong> because the models are identical.</p>
                 <ol class="steps-list">
                     <li class="step-item">
                         <span class="step-item__number" aria-hidden="true">A</span>
@@ -1032,7 +1034,8 @@ python -m streamlit run rct_reviewer/app2.py</code></pre>
                         <summary class="faq-item__question">How accurate is RCT-Reviewer for Risk of Bias assessment?
                         </summary>
                         <div class="faq-item__answer">
-                            <p>These figures are inherited from the original RobotReviewer studies (not re-measured in this validation):
+                            <p>These figures are inherited from the original RobotReviewer studies (not re-measured in this validation)
+                                and are <strong>the same as original RobotReviewer (same)</strong> because the same models are used:
                                 <strong>71.0% accuracy</strong> for Risk of Bias judgments, within 8% of human expert
                                 consensus (78.3%), and in a randomized Cochrane user trial <strong>87% precision</strong>
                                 and <strong>90% recall</strong> for supporting text snippets.</p>
